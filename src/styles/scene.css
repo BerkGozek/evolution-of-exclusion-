@@ -1,0 +1,406 @@
+/* ───────────── stage & layers ───────────── */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dragging .stage {
+  cursor: grabbing;
+}
+.world {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  color: var(--ink);
+  will-change: transform;
+  pointer-events: none;
+}
+#ocean {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.layer-far {
+  opacity: 0.75;
+}
+
+/* ink vocabulary */
+.ink {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.thin {
+  stroke-width: 1;
+}
+.hairline {
+  stroke-width: 0.75;
+}
+.faint {
+  opacity: 0.45;
+}
+.fill-paper {
+  fill: var(--paper);
+}
+.fill-ink {
+  fill: currentColor;
+}
+.fill-grey {
+  fill: color-mix(in srgb, var(--ink) 22%, var(--paper));
+}
+.fill-brick {
+  fill: color-mix(in srgb, var(--ink) 12%, var(--paper));
+}
+.fill-accent {
+  fill: var(--accent);
+}
+.fill-accent-soft {
+  fill: color-mix(in srgb, #4f8a78 55%, var(--paper));
+}
+.paper-line {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+.notice {
+  fill: color-mix(in srgb, white 55%, var(--paper));
+  stroke: currentColor;
+  stroke-width: 0.8;
+}
+.hill {
+  fill: color-mix(in srgb, var(--ink) 9%, var(--paper));
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-opacity: 0.45;
+}
+.sierra {
+  fill: color-mix(in srgb, var(--ink) 13%, var(--paper));
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-opacity: 0.5;
+  stroke-linejoin: round;
+}
+.skyline {
+  fill: color-mix(in srgb, var(--ink) 15%, var(--paper));
+  stroke: color-mix(in srgb, var(--ink) 40%, var(--paper));
+  stroke-width: 0.8;
+}
+.cloud {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.22;
+}
+.ground {
+  fill: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+.ground.aerial {
+  fill: color-mix(in srgb, var(--ink) 5%, var(--paper));
+}
+.ground.tarmac {
+  fill: color-mix(in srgb, var(--ink) 12%, var(--paper));
+}
+.road {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 26%, var(--paper));
+  stroke-width: 9;
+}
+.fence {
+  stroke-width: 3;
+}
+.smoke-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  opacity: 0.28;
+  stroke-linecap: round;
+}
+.scene-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  fill: var(--muted);
+}
+
+/* the halt line */
+.halt-bar {
+  fill: var(--accent);
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.halt-text {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  fill: currentColor;
+}
+.halt-sub {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  fill: var(--muted);
+}
+.parked {
+  opacity: 0;
+  transition: opacity 0.8s;
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+}
+.past-halt .parked {
+  opacity: 1;
+}
+
+/* removal convoys pass on their own track */
+.convoy {
+  animation: convoy 26s linear infinite;
+  animation-delay: var(--delay, 0s);
+  color: var(--ink);
+}
+.convoy.train {
+  animation-duration: 34s;
+}
+@keyframes convoy {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--span));
+    opacity: 0;
+  }
+}
+
+/* foam */
+.foam {
+  opacity: 0.35;
+}
+
+/* ───────────── timeline axis & meridians ───────────── */
+.axis {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  fill: none;
+}
+.tick {
+  stroke: currentColor;
+  stroke-width: 0.8;
+  opacity: 0.45;
+  fill: none;
+}
+.tick.major {
+  opacity: 0.9;
+}
+.tick-label {
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.meridian-line {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  opacity: 0.3;
+  fill: none;
+  transition: opacity 0.4s;
+}
+.meridian.is-lit .meridian-line {
+  opacity: 0.85;
+  stroke: var(--accent);
+}
+.plaque-date {
+  font-family: var(--display);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+.plaque-title {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+  fill: currentColor;
+}
+.meridian.is-context .plaque-title,
+.meridian.is-context .plaque-date {
+  opacity: 0.7;
+}
+.meridian.is-lit .plaque-date {
+  fill: var(--accent);
+}
+.g-ring {
+  fill: var(--paper);
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+.g-solid {
+  fill: currentColor;
+}
+.g-ink {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.g-fill {
+  fill: currentColor;
+}
+.g-paper {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.2;
+}
+.meridian.is-lit .g-ring {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+/* ───────────── threads ───────────── */
+.band-edge {
+  stroke: currentColor;
+  stroke-width: 0.8;
+  opacity: 0.25;
+  stroke-dasharray: 1 4;
+}
+.thread-path {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.4;
+  opacity: 0.26;
+  transition: opacity 0.5s, stroke-width 0.5s;
+}
+.thread-end {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 11px;
+  fill: var(--c);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.thread.is-lit .thread-path {
+  opacity: 1;
+  stroke-width: 2.4;
+}
+.thread.is-lit .thread-end {
+  opacity: 1;
+}
+.threads-all .thread-path {
+  opacity: 0.85;
+  stroke-width: 2;
+}
+.threads-all .thread-end {
+  opacity: 0.85;
+}
+
+/* ───────────── vehicle ───────────── */
+.vehicle-mount {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--vehicle-w);
+  transform-origin: 50% 80%;
+  will-change: transform;
+  color: var(--ink);
+  pointer-events: none;
+  z-index: 2;
+}
+.vehicle-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.vehicle .ink {
+  stroke-width: 1.5;
+}
+.vehicle .thin {
+  stroke-width: 1;
+}
+.vehicle .portholes circle {
+  fill: var(--paper);
+}
+.vehicle .lifeboats rect {
+  fill: var(--paper);
+  stroke: currentColor;
+  stroke-width: 0.8;
+}
+.puff {
+  fill: currentColor;
+  opacity: 0.16;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: puff 3.2s ease-out infinite;
+}
+.puff.p2 {
+  animation-delay: -1.1s;
+}
+.puff.p3 {
+  animation-delay: -2.2s;
+}
+@keyframes puff {
+  0% {
+    transform: translate(8px, 10px) scale(0.5);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate(-22px, -14px) scale(1.5);
+    opacity: 0;
+  }
+}
+.prop {
+  fill: currentColor;
+  opacity: 0.22;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prop 0.16s linear infinite;
+}
+@keyframes prop {
+  50% {
+    transform: scaleY(0.25);
+  }
+}
+.observer circle.ink {
+  animation: observe 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes observe {
+  50% {
+    transform: scale(1.25);
+    opacity: 0.4;
+  }
+}
+
+/* ───────────── reduced motion ───────────── */
+.reduced .convoy,
+.reduced .puff,
+.reduced .prop,
+.reduced .observer circle.ink {
+  animation: none;
+}
+.reduced .convoy {
+  opacity: 1;
+}
+.reduced .world {
+  transition: none;
+}
